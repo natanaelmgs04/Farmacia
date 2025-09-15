@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadastro de Paciente</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body">
+            <h3 class="card-title text-center">Cadastro de Paciente</h3>
+            <form action="/pacientes" method="post">
+              <div class="mb-3">
+                <label>Nome completo</label>
+                <input type="text" name="nome" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label>Data de nascimento</label>
+                <input type="date" name="data_nasc" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label>Documento (CPF/RG), sem pontos</label>
+                <input type="number" name="documento" class="form-control" required>
+              </div>
+              <button class="btn btn-primary w-100">Cadastrar Paciente</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

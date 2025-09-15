@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrar Venda</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body">
+            <h3 class="card-title text-center">Registrar Venda</h3>
+            <form action="/vendas" method="post">
+              <div class="mb-3">
+                <label>Data da compra</label>
+                <input type="date" name="data_compra" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label>Paciente</label>
+                <select name="pacienteId" id="paciente-select" class="form-control" required></select>
+              </div>
+              <div class="mb-3">
+                <label>Medicamento</label>
+                <select name="medicamentoId" id="medicamento-select" class="form-control" required></select>
+              </div>
+              <div class="mb-3">
+                <label>Quantidade</label>
+                <input type="number" name="quantidade" class="form-control" min="1" value="1" required>
+              </div>
+              <button class="btn btn-primary w-100">Registrar Venda</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const pacientes = await (await fetch('/pacientes')).json();
+      const meds = await (await fetch('/medicamentos')).json();
+      const pSel = document.getElementById('paciente-select');
+      const mSel = document.getElementById('medicamento-select');
+      pSel.innerHTML = pacientes.map(p => `<option value="${p._id}">${p.nome} - ${p.documento}</option>`).join('');
+      mSel.innerHTML = meds.map(m => `<option value="${m._id}">${m.nome} - ${m.codigo}</option>`).join('');
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
