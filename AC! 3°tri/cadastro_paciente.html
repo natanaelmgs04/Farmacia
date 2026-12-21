@@ -3,36 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cadastro de Paciente</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <title>Cadastrar paciente · drágea</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/marca.css">
+  <link rel="stylesheet" href="/css/form.css">
 </head>
-<body>
-  <div class="container mt-5">
-    <div class="row justify-content-center">
-      <div class="col-md-6">
-        <div class="card">
-          <div class="card-body">
-            <h3 class="card-title text-center">Cadastro de Paciente</h3>
-            <form action="/pacientes" method="post">
-              <div class="mb-3">
-                <label>Nome completo</label>
-                <input type="text" name="nome" class="form-control" required>
-              </div>
-              <div class="mb-3">
-                <label>Data de nascimento</label>
-                <input type="date" name="data_nasc" class="form-control" required>
-              </div>
-              <div class="mb-3">
-                <label>Documento (CPF/RG), sem pontos</label>
-                <input type="number" name="documento" class="form-control" required>
-              </div>
-              <button class="btn btn-primary w-100">Cadastrar Paciente</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<body data-tipo="paciente" data-modo="cadastro">
+  <main>
+    <section class="lado-form">
+      <a class="voltar" href="/app#pacientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Voltar para pacientes</a>
+      <h1>Cadastrar paciente</h1>
+      <form id="form" action="/pacientes" method="post">
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" type="text" autocomplete="off" required>
+        <label for="data_nasc">Data de nascimento</label>
+        <input id="data_nasc" name="data_nasc" type="date" required>
+        <label for="documento">Documento</label>
+        <input id="documento" name="documento" type="text" autocomplete="off" placeholder="CPF ou RG" required>
+        <p class="falha" id="falha" role="alert" hidden></p>
+        <button class="botao">Cadastrar paciente</button>
+      </form>
+    </section>
+    <aside class="lado-previa" aria-hidden="true">
+      <span class="logo">dr<span class="a-agudo">a</span>gea</span>
+      <div id="previa"></div>
+    </aside>
+  </main>
+  <script type="module" src="/js/form.js"></script>
 </body>
 </html>

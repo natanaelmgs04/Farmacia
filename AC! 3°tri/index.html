@@ -3,158 +3,112 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sistema - Farmácia</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-  <nav class="navbar navbar-expand-lg navbar-light bg-light">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="#">Farmácia</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item"><a class="nav-link" href="/">Início</a></li>
-          <li class="nav-item"><a class="nav-link" href="/cadastro/paciente">Cadastrar Paciente</a></li>
-          <li class="nav-item"><a class="nav-link" href="/cadastro/medicamento">Cadastrar Medicamento</a></li>
-          <li class="nav-item"><a class="nav-link" href="/cadastro/venda">Registrar Venda</a></li>
-        </ul>
-        <form class="d-flex" id="search-form" onsubmit="return false;">
-          <input class="form-control me-2" type="search" placeholder="Pesquisar medicamento" id="search-input">
-          <button class="btn btn-outline-success" id="search-btn">Buscar</button>
-        </form>
-        <button class="btn btn-outline-secondary ms-2" id="theme-toggle">🌙</button>
-      </div>
-    </div>
-  </nav>
- 
-  <div class="container mt-4">
-    <div class="row">
-      <div class="col-md-12">
-        <div class="card mb-3">
-          <div class="card-body">
-            <h4>Pacientes</h4>
-            <table class="table table-bordered text-center">
-              <thead><tr><th>Nome</th><th>Data Nasc.</th><th>Documento</th><th>Ações</th></tr></thead>
-              <tbody id="pacientes-tabela"></tbody>
-            </table>
-          </div>
-        </div>
- 
-        <div class="card mb-3">
-          <div class="card-body">
-            <h4>Medicamentos</h4>
-            <table class="table table-bordered text-center">
-              <thead><tr><th>Nome</th><th>Código</th><th>Dose</th><th>Ações</th></tr></thead>
-              <tbody id="meds-tabela"></tbody>
-            </table>
-          </div>
-        </div>
- 
-        <div class="card mb-3">
-          <div class="card-body">
-            <h4>Vendas</h4>
-            <table class="table table-bordered text-center">
-              <thead><tr><th>Data</th><th>Paciente</th><th>Medicamento</th><th>Qtd</th><th>Ações</th></tr></thead>
-              <tbody id="vendas-tabela"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
- 
-  <script>
-    // Carrega listas
-    async function carregar() {
-      const [pRes, mRes, vRes] = await Promise.all([
-        fetch('/pacientes'), fetch('/medicamentos'), fetch('/vendas')
-      ]);
-      const pacientes = await pRes.json();
-      const meds = await mRes.json();
-      const vendas = await vRes.json();
- 
-      const pTabela = document.getElementById('pacientes-tabela');
-      pTabela.innerHTML = pacientes.map(p => `
-        <tr>
-          <td>${p.nome}</td>
-          <td>${p.data_nasc || ''}</td>
-          <td>${p.documento || ''}</td>
-          <td>
-            <a href="/atualizar/paciente?id=${p._id}" class="btn btn-warning btn-sm">Atualizar</a>
-            <form action="/pacientes/deletar" method="post" style="display:inline;" onsubmit="return confirm('Excluir paciente?')">
-              <input type="hidden" name="id" value="${p._id}">
-              <button class="btn btn-danger btn-sm">Deletar</button>
-            </form>
-          </td>
-        </tr>
-      `).join('');
- 
-      const mTabela = document.getElementById('meds-tabela');
-      mTabela.innerHTML = meds.map(m => `
-        <tr>
-          <td>${m.nome}</td>
-          <td>${m.codigo}</td>
-          <td>${m.dosagem}</td>
-          <td>
-            <a href="/atualizar/medicamento?id=${m._id}" class="btn btn-warning btn-sm">Atualizar</a>
-            <form action="/medicamentos/deletar" method="post" style="display:inline;" onsubmit="return confirm('Excluir medicamento?')">
-              <input type="hidden" name="id" value="${m._id}">
-              <button class="btn btn-danger btn-sm">Deletar</button>
-            </form>
-          </td>
-        </tr>
-      `).join('');
- 
-      const vTabela = document.getElementById('vendas-tabela');
-      vTabela.innerHTML = vendas.map(v => `
-        <tr>
-          <td>${v.data_compra}</td>
-          <td>${v.paciente?.nome}</td>
-          <td>${v.medicamento?.nome}</td>
-          <td>${v.quantidade}</td>
-          <td>
-            <a href="/atualizar/venda?id=${v._id}" class="btn btn-warning btn-sm">Atualizar</a>
-            <form action="/vendas/deletar" method="post" style="display:inline;" onsubmit="return confirm('Excluir venda?')">
-              <input type="hidden" name="id" value="${v._id}">
-              <button class="btn btn-danger btn-sm">Deletar</button>
-            </form>
-          </td>
-        </tr>
-      `).join('');
-    }
- 
-    document.addEventListener('DOMContentLoaded', () => {
-      carregar();
- 
-      // Busca de medicamentos
-      document.getElementById('search-btn').addEventListener('click', async (e) => {
-        e.preventDefault();
-        const q = document.getElementById('search-input').value;
-        const res = await fetch('/medicamentos?q=' + encodeURIComponent(q));
-        const meds = await res.json();
-        const mTabela = document.getElementById('meds-tabela');
-        mTabela.innerHTML = meds.map(m => `
-          <tr>
-            <td>${m.nome}</td>
-            <td>${m.codigo}</td>
-            <td>${m.dosagem}</td>
-            <td>
-              <a href="/atualizar/medicamento?id=${m._id}" class="btn btn-warning btn-sm">Atualizar</a>
-            </td>
-          </tr>
-        `).join('');
-      });
- 
-      // Toggle tema simples
-      const themeBtn = document.getElementById('theme-toggle');
-      themeBtn.addEventListener('click', () => {
-        document.body.classList.toggle('bg-dark');
-        document.body.classList.toggle('text-white');
-      });
-    });
+  <title>drágea, o sistema da farmácia</title>
+  <meta name="description" content="Pacientes, medicamentos e vendas da farmácia no mesmo lugar, do cadastro à busca no balcão.">
+  <meta name="theme-color" content="#FF9EC2">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/modelos/dragea.glb" as="fetch" crossorigin>
+  <link rel="stylesheet" href="/css/marca.css">
+  <link rel="stylesheet" href="/css/landing.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "/vendor/three/build/three.module.js",
+      "three/addons/": "/vendor/three/examples/jsm/",
+      "gsap": "/vendor/gsap/index.js",
+      "gsap/ScrollTrigger": "/vendor/gsap/ScrollTrigger.js",
+      "lenis": "/vendor/lenis/dist/lenis.mjs"
+    } }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body class="landing">
+  <a class="pular" href="#filme">Pular a animação</a>
+  <header class="topo">
+    <a class="logo" href="/" aria-label="drágea">dr<span class="a-agudo">a</span>gea</a>
+    <nav aria-label="Principal">
+      <a href="#historia" data-parada="1">Como funciona</a>
+      <a href="#filme">O filme</a>
+      <a class="abrir" href="/app">Abrir o sistema</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="historia" id="historia" aria-label="Como a drágea funciona">
+      <div class="palco" id="palco">
+        <div class="cor cor-1"></div><div class="cor cor-2"></div><div class="cor cor-3"></div><div class="cor cor-4"></div>
+
+        <div class="palavra p-0" aria-hidden="true"><span>dr<i class="a-agudo">a</i>gea</span></div>
+        <div class="palavra p-1" aria-hidden="true"><span>três em um</span></div>
+        <div class="palavra p-2" aria-hidden="true"><span>remédios</span></div>
+        <div class="palavra p-3" aria-hidden="true"><span>pacientes</span></div>
+        <div class="palavra p-4" aria-hidden="true"><span>vendas</span></div>
+
+        <canvas id="cena3d" aria-hidden="true"></canvas>
+        <div class="perto" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+
+        <article class="cena c-0">
+          <h1>A farmácia inteira numa cápsula só.</h1>
+          <p>Pacientes, medicamentos e vendas no mesmo lugar, do cadastro à busca no balcão.</p>
+          <div class="botoes"><a class="botao" href="/app">Abrir o sistema</a><a class="botao botao-2" href="#filme">Ver o filme</a></div>
+        </article>
+        <article class="cena c-1">
+          <h2>Abriu, está tudo dentro.</h2>
+          <p>São três cadastros que conversam: você registra o remédio e o paciente uma vez, e a venda junta os dois.</p>
+        </article>
+        <article class="cena c-2">
+          <h2>Cada remédio com nome, código e dose.</h2>
+          <p>Eles ficam na prateleira como caixinhas. Digite um pedaço do nome ou do código e a certa aparece.</p>
+        </article>
+        <article class="cena c-3">
+          <h2>O histórico se escreve sozinho.</h2>
+          <p>Toda venda entra na ficha de quem comprou. Você abre o paciente e vê o que ele levou, quanto e quando.</p>
+        </article>
+        <article class="cena c-4">
+          <h2>Vender é preencher quatro campos.</h2>
+          <p>Data, paciente, medicamento e quantidade. O cupom vai se montando enquanto você escolhe.</p>
+        </article>
+
+        <div class="ponto" data-cena="1" aria-hidden="true"><b></b><span>remédio, paciente e venda</span></div>
+        <div class="ponto" data-cena="2" aria-hidden="true"><b></b><span>Amoxicilina, 875 mg</span></div>
+        <div class="ponto" data-cena="3" aria-hidden="true"><b></b><span>última compra: 18/12</span></div>
+        <div class="ponto" data-cena="4" aria-hidden="true"><b></b><span>venda registrada</span></div>
+
+        <nav class="trilho" aria-label="Partes da história">
+          <i></i>
+          <button type="button" data-parada="0" aria-label="Início"></button>
+          <button type="button" data-parada="1" aria-label="Três em um"></button>
+          <button type="button" data-parada="2" aria-label="Remédios"></button>
+          <button type="button" data-parada="3" aria-label="Pacientes"></button>
+          <button type="button" data-parada="4" aria-label="Vendas"></button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="filme" id="filme">
+      <h2>O filme</h2>
+      <p>O caminho completo, do primeiro cadastro à busca no balcão. Com narração e legendas.</p>
+      <div class="capsula-filme" id="capsula-filme">
+        <video id="video" poster="/video/capa.webp" preload="none" playsinline>
+          <source src="/video/dragea.mp4" type="video/mp4">
+          <track kind="captions" src="/video/legendas.vtt" srclang="pt-BR" label="Português" default>
+        </video>
+        <button class="tocar" id="tocar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Assistir ao filme</button>
+      </div>
+    </section>
+
+    <section class="tela">
+      <div class="tela-texto">
+        <h2>“Tem esse remédio?” Digite e responda.</h2>
+        <p>A busca olha os três cadastros ao mesmo tempo, por nome, código, documento ou data. Aperte / de qualquer lugar da tela e comece a escrever.</p>
+        <a class="botao" href="/app">Abrir o sistema</a>
+      </div>
+      <div class="tela-moldura"><img id="tela" src="/img/sistema.webp" width="2160" height="1350" loading="lazy" alt="Tela de medicamentos da drágea: caixinhas de remédio numa prateleira, com busca no topo."></div>
+    </section>
+  </main>
+
+  <footer class="fim">
+    <a class="botao" href="/cadastro/medicamento">Cadastrar o primeiro remédio</a>
+    <p class="fim-nome" aria-label="drágea"><span aria-hidden="true">dr<i class="a-agudo">a</i>gea</span></p>
+  </footer>
+  <script type="module" src="/js/landing.js"></script>
 </body>
 </html>

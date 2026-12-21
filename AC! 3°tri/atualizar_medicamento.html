@@ -3,52 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Atualizar Medicamento</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <title>Editar medicamento · drágea</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/marca.css">
+  <link rel="stylesheet" href="/css/form.css">
 </head>
-<body>
-  <div class="container mt-5">
-    <div class="row justify-content-center">
-      <div class="col-md-6">
-        <div class="card">
-          <div class="card-body">
-            <h3 class="card-title text-center">Atualizar Medicamento</h3>
-            <form action="/medicamentos/atualizar" method="post">
-              <input type="hidden" id="id" name="id">
-              <div class="mb-3">
-                <label>Nome do medicamento</label>
-                <input type="text" id="nome" name="nome" class="form-control">
-              </div>
-              <div class="mb-3">
-                <label>Código de registro</label>
-                <input type="number" id="codigo" name="codigo" class="form-control">
-              </div>
-              <div class="mb-3">
-                <label>Dosagem</label>
-                <input type="number" id="dosagem" name="dosagem" class="form-control">
-              </div>
-              <button class="btn btn-primary w-100">Atualizar</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
- 
-  <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-      const params = new URLSearchParams(window.location.search);
-      const id = params.get('id');
-      if (!id) return;
-      const res = await fetch('/medicamento/' + id);
-      const data = await res.json();
-      document.getElementById('id').value = data._id;
-      document.getElementById('nome').value = data.nome;
-      document.getElementById('codigo').value = data.codigo;
-      document.getElementById('dosagem').value = data.dosagem;
-    });
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<body data-tipo="medicamento" data-modo="atualizar">
+  <main>
+    <section class="lado-form">
+      <a class="voltar" href="/app#medicamentos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Voltar para medicamentos</a>
+      <h1>Editar medicamento</h1>
+      <form id="form" action="/medicamentos/atualizar" method="post">
+        <input type="hidden" id="id" name="id">
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" type="text" autocomplete="off" required>
+        <label for="codigo">Código</label>
+        <input id="codigo" name="codigo" type="text" autocomplete="off" required>
+        <label for="dosagem">Dosagem</label>
+        <input id="dosagem" name="dosagem" type="text" autocomplete="off" placeholder="500 mg, 10 ml" required>
+        <p class="falha" id="falha" role="alert" hidden></p>
+        <button class="botao">Salvar alterações</button>
+      </form>
+    </section>
+    <aside class="lado-previa" aria-hidden="true">
+      <span class="logo">dr<span class="a-agudo">a</span>gea</span>
+      <div id="previa"></div>
+    </aside>
+  </main>
+  <script type="module" src="/js/form.js"></script>
 </body>
 </html>
- 

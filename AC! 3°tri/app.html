@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>drágea</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/marca.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body data-aba="medicamentos">
+  <a class="pular" href="#conteudo">Pular para a lista</a>
+  <header class="cabeca">
+    <div class="barra">
+      <a class="logo" href="/" aria-label="drágea, página de apresentação">dr<span class="a-agudo">a</span>gea</a>
+      <label class="busca">
+        <span class="so-leitor">Buscar</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <input id="busca" type="search" placeholder="Remédio, paciente, código ou documento" autocomplete="off">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <button class="tema" id="tema" type="button" aria-label="Usar tema escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button>
+    </div>
+    <div class="titulo">
+      <h1 id="titulo">Medicamentos</h1>
+      <a class="botao" id="novo" href="/cadastro/medicamento">Cadastrar medicamento</a>
+    </div>
+    <div class="abas" role="tablist" aria-label="Cadastros">
+      <span class="abas-cor" aria-hidden="true"></span>
+      <button role="tab" id="aba-medicamentos" aria-controls="conteudo" data-aba="medicamentos"><span>Medicamentos</span> <b></b></button>
+      <button role="tab" id="aba-pacientes" aria-controls="conteudo" data-aba="pacientes"><span>Pacientes</span> <b></b></button>
+      <button role="tab" id="aba-vendas" aria-controls="conteudo" data-aba="vendas"><span>Vendas</span> <b></b></button>
+    </div>
+  </header>
+
+  <main id="conteudo" role="tabpanel" tabindex="-1" aria-labelledby="aba-medicamentos">
+    <p class="situacao" id="situacao" role="status"></p>
+    <div id="lista"><div class="carregando" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+  </main>
+
+  <dialog class="gaveta" id="gaveta" aria-labelledby="gaveta-nome">
+    <form method="dialog"><button class="fechar" aria-label="Fechar histórico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form>
+    <div id="gaveta-corpo"></div>
+  </dialog>
+
+  <dialog class="confirma" id="confirma" aria-labelledby="confirma-titulo">
+    <h2 id="confirma-titulo"></h2>
+    <p id="confirma-texto"></p>
+    <p class="falha" id="confirma-falha" role="alert" hidden></p>
+    <div class="acoes"><button class="botao botao-2" type="button" id="confirma-nao">Manter</button><button class="botao" type="button" id="confirma-sim">Excluir</button></div>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status" hidden></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

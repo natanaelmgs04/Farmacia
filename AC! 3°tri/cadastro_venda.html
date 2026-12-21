@@ -3,51 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Registrar Venda</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <title>Registrar venda · drágea</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/marca.css">
+  <link rel="stylesheet" href="/css/form.css">
 </head>
-<body>
-  <div class="container mt-5">
-    <div class="row justify-content-center">
-      <div class="col-md-6">
-        <div class="card">
-          <div class="card-body">
-            <h3 class="card-title text-center">Registrar Venda</h3>
-            <form action="/vendas" method="post">
-              <div class="mb-3">
-                <label>Data da compra</label>
-                <input type="date" name="data_compra" class="form-control" required>
-              </div>
-              <div class="mb-3">
-                <label>Paciente</label>
-                <select name="pacienteId" id="paciente-select" class="form-control" required></select>
-              </div>
-              <div class="mb-3">
-                <label>Medicamento</label>
-                <select name="medicamentoId" id="medicamento-select" class="form-control" required></select>
-              </div>
-              <div class="mb-3">
-                <label>Quantidade</label>
-                <input type="number" name="quantidade" class="form-control" min="1" value="1" required>
-              </div>
-              <button class="btn btn-primary w-100">Registrar Venda</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
- 
-  <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-      const pacientes = await (await fetch('/pacientes')).json();
-      const meds = await (await fetch('/medicamentos')).json();
-      const pSel = document.getElementById('paciente-select');
-      const mSel = document.getElementById('medicamento-select');
-      pSel.innerHTML = pacientes.map(p => `<option value="${p._id}">${p.nome} - ${p.documento}</option>`).join('');
-      mSel.innerHTML = meds.map(m => `<option value="${m._id}">${m.nome} - ${m.codigo}</option>`).join('');
-    });
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<body data-tipo="venda" data-modo="cadastro">
+  <main>
+    <section class="lado-form">
+      <a class="voltar" href="/app#vendas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Voltar para vendas</a>
+      <h1>Registrar venda</h1>
+      <form id="form" action="/vendas" method="post">
+        <label for="data_compra">Data da compra</label>
+        <input id="data_compra" name="data_compra" type="date" required>
+        <label for="pacienteId">Paciente</label>
+        <select id="pacienteId" name="pacienteId" required><option value="">Carregando…</option></select>
+        <label for="medicamentoId">Medicamento</label>
+        <select id="medicamentoId" name="medicamentoId" required><option value="">Carregando…</option></select>
+        <label for="quantidade">Quantidade</label>
+        <input id="quantidade" name="quantidade" type="number" min="1" step="1" inputmode="numeric" required>
+        <p class="falha" id="falha" role="alert" hidden></p>
+        <button class="botao">Registrar venda</button>
+      </form>
+    </section>
+    <aside class="lado-previa" aria-hidden="true">
+      <span class="logo">dr<span class="a-agudo">a</span>gea</span>
+      <div id="previa"></div>
+    </aside>
+  </main>
+  <script type="module" src="/js/form.js"></script>
 </body>
 </html>

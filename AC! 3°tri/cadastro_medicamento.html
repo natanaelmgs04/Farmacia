@@ -3,36 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cadastro de Medicamento</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <title>Cadastrar medicamento · drágea</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/marca.css">
+  <link rel="stylesheet" href="/css/form.css">
 </head>
-<body>
-  <div class="container mt-5">
-    <div class="row justify-content-center">
-      <div class="col-md-6">
-        <div class="card">
-          <div class="card-body">
-            <h3 class="card-title text-center">Cadastro de Medicamento</h3>
-            <form action="/medicamentos" method="post">
-              <div class="mb-3">
-                <label>Nome do medicamento</label>
-                <input type="text" name="nome" class="form-control" required>
-              </div>
-              <div class="mb-3">
-                <label>Código de registro</label>
-                <input type="number" name="codigo" class="form-control" required>
-              </div>
-              <div class="mb-3">
-                <label>Dosagem</label>
-                <input type="text" name="dosagem" class="form-control" required>
-              </div>
-              <button class="btn btn-primary w-100">Cadastrar Medicamento</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<body data-tipo="medicamento" data-modo="cadastro">
+  <main>
+    <section class="lado-form">
+      <a class="voltar" href="/app#medicamentos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Voltar para medicamentos</a>
+      <h1>Cadastrar medicamento</h1>
+      <form id="form" action="/medicamentos" method="post">
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" type="text" autocomplete="off" required>
+        <label for="codigo">Código</label>
+        <input id="codigo" name="codigo" type="text" autocomplete="off" required>
+        <label for="dosagem">Dosagem</label>
+        <input id="dosagem" name="dosagem" type="text" autocomplete="off" placeholder="500 mg, 10 ml" required>
+        <p class="falha" id="falha" role="alert" hidden></p>
+        <button class="botao">Cadastrar medicamento</button>
+      </form>
+    </section>
+    <aside class="lado-previa" aria-hidden="true">
+      <span class="logo">dr<span class="a-agudo">a</span>gea</span>
+      <div id="previa"></div>
+    </aside>
+  </main>
+  <script type="module" src="/js/form.js"></script>
 </body>
 </html>
