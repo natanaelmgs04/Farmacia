@@ -20,8 +20,11 @@ const MEDICAMENTOS = 'medicamentos';
 const VENDAS = 'vendas';
 const LOTES = 'lotes';
 
-// Uma conexão só para o servidor inteiro. O driver reconecta sozinho se o banco cair e voltar.
+// Uma conexão só para o servidor inteiro. O driver reconecta sozinho se o banco cair e voltar,
+// mas a primeira conexão precisa ser tentada de novo quando o MongoDB liga depois do servidor.
 const client = new MongoClient(url, { serverSelectionTimeoutMS: 3000 });
+let conexao = null;
+const conectar = () => (conexao ??= client.connect().catch((erro) => { conexao = null; throw erro; }));
 const colecao = (nome) => client.db(dbName).collection(nome);
 
 class ErroDePedido extends Error {
@@ -68,7 +71,7 @@ const bibliotecas = {
   three: 'three',
   gsap: 'gsap',
   lenis: 'lenis',
-  ysabeau: '@fontsource-variable/ysabeau',
+  unbounded: '@fontsource-variable/unbounded',
   onest: '@fontsource-variable/onest',
 };
 for (const [nome, pacote] of Object.entries(bibliotecas)) {
@@ -87,6 +90,9 @@ app.get('/atualizar/lote', pagina('atualizar_lote.html'));
 app.get('/atualizar/paciente', pagina('atualizar_paciente.html'));
 app.get('/atualizar/medicamento', pagina('atualizar_medicamento.html'));
 app.get('/atualizar/venda', pagina('atualizar_venda.html'));
+
+// Daqui para baixo, tudo usa o banco
+app.use(async (req, res, next) => { await conectar(); next(); });
 
 // Busca um registro pelo id e responde 404 quando ele não existe mais
 const buscarUm = (nome) => async (req, res) => {

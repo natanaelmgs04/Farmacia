@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>drágea, o sistema da farmácia</title>
   <meta name="description" content="Pacientes, medicamentos e vendas da farmácia no mesmo lugar, do cadastro à busca no balcão.">
-  <meta name="theme-color" content="#ECE9E8">
+  <meta name="theme-color" content="#E4C4CA">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/modelos/dragea.glb" as="fetch" crossorigin>
   <link rel="stylesheet" href="/css/marca.css">
@@ -43,6 +43,8 @@
         <div class="palavra p-4" aria-hidden="true"><span>vendas</span></div>
 
         <canvas id="cena3d" aria-hidden="true"></canvas>
+
+        <div class="perto" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 
         <article class="cena c-0">
           <h1>A farmácia inteira numa cápsula só.</h1>
@@ -83,8 +85,8 @@
     </section>
 
     <section class="filme" id="filme">
-      <div class="filme-texto"><h2>O filme</h2>
-      <p>O caminho completo, do primeiro cadastro à busca no balcão. Com narração e legendas.</p></div>
+      <h2>O filme</h2>
+      <p>O caminho completo, do primeiro cadastro à busca no balcão. Com narração e legendas.</p>
       <div class="capsula-filme" id="capsula-filme">
         <video id="video" poster="/video/capa.webp" preload="none" playsinline>
           <source src="/video/dragea.mp4" type="video/mp4">
@@ -115,8 +117,8 @@
   </main>
 
   <footer class="fim">
-    <p class="fim-nome"><span class="so-leitor">drágea</span><span aria-hidden="true">dr<i class="a-agudo">a</i>gea</span></p>
     <a class="botao" href="/cadastro/medicamento">Cadastrar o primeiro remédio</a>
+    <p class="fim-nome" aria-hidden="true"><span>dr<i class="a-agudo">a</i>gea</span></p>
   </footer>
   <script type="module" src="/js/landing.js"></script>
 </body>

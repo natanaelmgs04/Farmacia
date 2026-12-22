@@ -1,4 +1,4 @@
-// A rolagem conta a história: cada trecho troca a cor, a palavra e a forma dos grânulos.
+// A rolagem conta a história: cada trecho troca o tom, a palavra e a forma dos grânulos.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -14,11 +14,12 @@ const temGL = (() => { try { return !!document.createElement('canvas').getContex
 // ---------- a palavra gigante ocupa a largura da tela ----------
 function ajustarPalavras() {
   const estreita = innerWidth < 760;
-  for (const el of $$('.palavra')) {
+  for (const el of $$('.palavra, .fim-nome')) {
     const span = el.firstElementChild;
     el.style.fontSize = '100px';
-    const porLargura = (innerWidth * (estreita ? 0.92 : 0.84)) / span.getBoundingClientRect().width * 100;
-    el.style.fontSize = `${Math.min(porLargura, innerHeight * 0.6)}px`;
+    const porLargura = (innerWidth * (estreita ? 0.93 : 0.9)) / span.getBoundingClientRect().width * 100;
+    const teto = el.classList.contains('palavra') ? innerHeight * 0.52 : Infinity;
+    el.style.fontSize = `${Math.min(porLargura, teto)}px`;
   }
 }
 
@@ -42,11 +43,8 @@ function esvaziar(n) {
 }
 esvaziar(calmo ? 6 : 0);
 
-const TINTAS = ['#26151B', '#26151B', '#26151B', '#EFE9E8', '#EFE9E8'];
-const pintar = (i) => {
-  document.body.style.setProperty('--tinta-cena', TINTAS[i]);
-  document.body.style.setProperty('--acento-cena', i > 2 ? '#D98AA1' : '#6B1230');
-};
+const TINTAS = ['#33081A', '#33081A', '#FFFFFF', '#F7E9EC', '#33081A'];
+const pintar = (i) => document.body.style.setProperty('--tinta-cena', TINTAS[i]);
 
 function semAnimacao() {
   document.body.classList.add('parada');
@@ -54,7 +52,7 @@ function semAnimacao() {
 }
 
 async function comecar() {
-  await Promise.race([Promise.all([document.fonts.load('300 100px "Ysabeau"', 'drágea'), document.fonts.load('500 100px "Ysabeau"', 'drágea'), document.fonts.load('600 50px "Onest"')]), new Promise((ok) => setTimeout(ok, 2500))]);
+  await Promise.race([Promise.all([document.fonts.load('900 100px "Unbounded"', 'drágea'), document.fonts.load('600 50px "Onest"')]), new Promise((ok) => setTimeout(ok, 2500))]);
   ajustarPalavras();
   const canvas = $('#cena3d');
   const palco = $('#palco');
@@ -89,17 +87,19 @@ async function comecar() {
     const T = i * PASSO - 1.35;
     tl.to(`.c-${i - 1}`, { autoAlpha: 0, y: -30, duration: 0.3, ease: 'power2.in' }, T);
     if (i > 1) tl.to(visivel, { [i - 1]: 0, duration: 0.15 }, T - 0.05);
-    tl.to(letras(i - 1), { yPercent: -14, autoAlpha: 0, duration: 0.4, stagger: 0.02, ease: 'power1.in' }, T + 0.05);
-    tl.fromTo(`.cor-${i}`, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.85, ease: 'power2.inOut' }, T + 0.2);
+    tl.to(letras(i - 1), { yPercent: -70, autoAlpha: 0, duration: 0.4, stagger: 0.025, ease: 'power2.in' }, T + 0.05);
+    tl.fromTo(`.cor-${i}`, { clipPath: 'circle(0% at 50% 46%)' }, { clipPath: 'circle(125% at 50% 46%)', duration: 0.85, ease: 'power2.inOut' }, T + 0.2);
     tl.set(`.p-${i}`, { visibility: 'visible' }, T + 0.5);
-    tl.fromTo(letras(i), { yPercent: 16, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.45, stagger: 0.03, ease: 'power3.out' }, T + 0.55);
+    tl.fromTo(letras(i), { yPercent: 75, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.45, stagger: 0.03, ease: 'power3.out' }, T + 0.55);
     tl.fromTo(`.c-${i}`, { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out' }, T + 0.85);
     tl.to(visivel, { [i]: 1, duration: 0.2 }, T + 1.15);
   }
   const em = (i, d = 0) => i * PASSO - 1.35 + d;
   // abre
-  tl.to(E, { giro: 1.6, duration: 1.2, ease: 'power2.inOut' }, em(1, 0));
-  tl.to(E, { abre: 1, duration: 0.7, ease: 'power2.inOut' }, em(1, 0.35));
+  tl.to(E, { soltos: 1, duration: 0.8, ease: 'power2.in' }, em(1, -0.1));
+  tl.to('.perto', { autoAlpha: 0, scale: 1.7, duration: 0.6, ease: 'power2.in' }, em(1, 0));
+  tl.to(E, { giro: 2.6, duration: 1.2, ease: 'power2.inOut' }, em(1, 0));
+  tl.to(E, { abre: 1, duration: 0.7, ease: 'back.out(1.6)' }, em(1, 0.35));
   tl.to(E, { forma: 1, duration: 0.8 }, em(1, 0.45));
   // cartela
   tl.to(E, { some: 1, duration: 0.7, ease: 'power2.in' }, em(2, 0));
@@ -122,7 +122,7 @@ async function comecar() {
   let ativa = true;
   const st = ScrollTrigger.create({
     trigger: historia, start: 'top top', end: 'bottom bottom', scrub: 0.7, animation: tl,
-    onUpdate: (s) => trilho.style.setProperty('--cheio', 0.02 + s.progress * 0.98),
+    onUpdate: (s) => trilho.style.setProperty('--cheio', `${5 + s.progress * 95}%`),
   });
   // A cor da tinta do topo e do trilho acompanha a cena que está na tela
   let tinta = 0;
@@ -177,18 +177,19 @@ async function comecar() {
   }
   if (scrollY < innerHeight * 0.3) {
     E.entrada = 0;
-    gsap.to(E, { entrada: 1, duration: 2.6, ease: 'power3.out' });
-    gsap.from(canvas, { opacity: 0, duration: 1.4, ease: 'power1.out' });
-    gsap.from('.p-0', { opacity: 0, duration: 1.8, ease: 'power1.out' });
+    gsap.to(E, { entrada: 1, duration: 1.7, ease: 'expo.out' });
+    gsap.from('.p-0', { yPercent: 40, opacity: 0, duration: 1.2, ease: 'expo.out' });
+    gsap.from('.perto i', { opacity: 0, scale: 0.5, duration: 1.4, ease: 'power3.out', stagger: 0.1 });
   }
   gsap.ticker.add(quadro);
 
   // ---------- depois da história ----------
-  gsap.fromTo('#capsula-filme', { clipPath: 'inset(9% 14% 9% 14% round 6px)' }, { clipPath: 'inset(0% 0% 0% 0% round 6px)', ease: 'none', scrollTrigger: { trigger: '#capsula-filme', start: 'top 92%', end: 'top 30%', scrub: 0.5 } });
+  const pilula = () => { const c = $('#capsula-filme'), h = c.offsetHeight, w = c.offsetWidth; const y = h * 0.3, x = w * 0.2; return `inset(${y}px ${x}px ${y}px ${x}px round ${h}px)`; };
+  gsap.fromTo('#capsula-filme', { clipPath: pilula }, { clipPath: 'inset(0px 0px 0px 0px round 40px)', ease: 'none', scrollTrigger: { trigger: '#capsula-filme', start: 'top 92%', end: 'top 30%', scrub: 0.5, invalidateOnRefresh: true } });
   // os comprimidos saem do lote que vence antes; só depois o próximo começa
   ScrollTrigger.create({ trigger: '#validade', start: 'top top', end: '+=140%', pin: '.validade-palco', scrub: true, onUpdate: (s) => esvaziar(Math.round(s.progress * 1.08 * 16)) });
   ScrollTrigger.refresh();
-  gsap.fromTo('#tela', { rotateY: -14, xPercent: 7 }, { rotateY: 0, xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.tela', start: 'top 90%', end: 'top 15%', scrub: 0.5 } });
+  gsap.fromTo('#tela', { rotateY: -26, xPercent: 12 }, { rotateY: 0, xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.tela', start: 'top 90%', end: 'top 15%', scrub: 0.5 } });
 
   let largura = innerWidth;
   addEventListener('resize', () => {

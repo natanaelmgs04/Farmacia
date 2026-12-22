@@ -3,7 +3,7 @@ export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const semAcento = (v) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const CORES = [
-  ['#6B1230', '#FFFFFF'], ['#3A2A30', '#FFFFFF'], ['#CFC5C4', '#26151B'], ['#8A6F77', '#FFFFFF'],
+  ['#A3123A', '#FFFFFF'], ['#33081A', '#FFFFFF'], ['#E4C4CA', '#33081A'], ['#B84563', '#FFFFFF'],
 ];
 function semente(txt) {
   let h = 2166136261;
@@ -23,7 +23,7 @@ function barras(codigo) {
     d += `M${x} 0h${cheia}v40h-${cheia}z`;
     x += cheia + 1 + ((h >>> 4) & 3);
   }
-  return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="#26151B"/></svg>`;
+  return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="#33081A"/></svg>`;
 }
 
 export function caixinha(m) {
