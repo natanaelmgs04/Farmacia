@@ -3,7 +3,7 @@ export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const semAcento = (v) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const CORES = [
-  ['#D9123A', '#FFFFFF'], ['#FFD43A', '#4A0D2B'], ['#1F3FD6', '#FFFFFF'], ['#FF9EC2', '#4A0D2B'], ['#4A0D2B', '#FFE6EF'],
+  ['#6B1230', '#FFFFFF'], ['#3A2A30', '#FFFFFF'], ['#CFC5C4', '#26151B'], ['#8A6F77', '#FFFFFF'],
 ];
 function semente(txt) {
   let h = 2166136261;
@@ -23,7 +23,7 @@ function barras(codigo) {
     d += `M${x} 0h${cheia}v40h-${cheia}z`;
     x += cheia + 1 + ((h >>> 4) & 3);
   }
-  return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="#4A0D2B"/></svg>`;
+  return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="#26151B"/></svg>`;
 }
 
 export function caixinha(m) {
@@ -64,12 +64,55 @@ export const iniciais = (nome) => {
   return ((p[0]?.[0] || '') + (p.length > 1 ? p.at(-1)[0] : '')).toUpperCase() || '?';
 };
 
+// ---------- estoque ----------
+export const DIAS_DE_AVISO = 30;
+export const diasAte = (iso, hoje = hojeISO()) => Math.round((Date.parse(iso) - Date.parse(hoje)) / 864e5);
+
+// Tudo o que as telas precisam saber do estoque de um remédio
+export function estoqueDe(m, lotes, hoje = hojeISO()) {
+  const comSaldo = lotes.filter((l) => l.medicamentoId === m._id && l.quantidade > 0).sort((a, b) => a.validade.localeCompare(b.validade) || a._id.localeCompare(b._id));
+  const vencidos = comSaldo.filter((l) => l.validade < hoje);
+  const bons = comSaldo.filter((l) => l.validade >= hoje);
+  const disponivel = bons.reduce((s, l) => s + l.quantidade, 0);
+  const controla = !!m.estoque;
+  return {
+    controla, comSaldo, vencidos, bons, disponivel,
+    vencendo: bons.filter((l) => diasAte(l.validade, hoje) <= DIAS_DE_AVISO),
+    acabou: controla && disponivel === 0,
+    acabando: controla && (disponivel === 0 || (m.minimo != null && disponivel <= m.minimo)),
+  };
+}
+export function prazo(iso, hoje = hojeISO()) {
+  const d = diasAte(iso, hoje);
+  if (d < -1) return `venceu há ${-d} dias`;
+  if (d === -1) return 'venceu ontem';
+  if (d === 0) return 'vence hoje';
+  if (d === 1) return 'vence amanhã';
+  return d <= 90 ? `vence em ${d} dias` : `vence em ${dataCurta(iso)}`;
+}
+// De quais lotes a venda vai sair: o que vence primeiro sai primeiro (o servidor aplica a mesma regra)
+export function separar(m, lotes, n, data) {
+  const saida = [];
+  let falta = n;
+  for (const l of estoqueDe(m, lotes, data).bons) {
+    const q = Math.min(falta, l.quantidade);
+    if (q > 0) saida.push({ ...l, quantidade: q });
+    falta -= q;
+  }
+  return saida;
+}
+
+export function cartela(l) {
+  return `<div class="cartela"><div class="bolhas">${'<i></i>'.repeat(10)}</div><p><span>Lote <b>${esc(l.lote || '')}</b></span><span>Validade <b>${l.validade ? esc(dataCurta(l.validade)) : ''}</b></span></p></div>`;
+}
+
 export function cupom(v) {
   return `<div class="cupom"><dl>
     <div><dt>Data</dt><dd>${esc(v.data_compra ? dataCurta(v.data_compra) : 'Escolha a data')}</dd></div>
     <div><dt>Paciente</dt><dd>${esc(v.paciente?.nome || 'Escolha o paciente')}</dd></div>
     <div><dt>Medicamento</dt><dd>${esc(v.medicamento ? [v.medicamento.nome, v.medicamento.dosagem].filter(Boolean).join(' ') : 'Escolha o medicamento')}</dd></div>
     <div><dt>Quantidade</dt><dd>${esc(v.quantidade ? unidades(v.quantidade) : 'Quantas unidades')}</dd></div>
+    ${v.baixas?.length ? `<div><dt>${v.baixas.length === 1 ? 'Lote' : 'Lotes'}</dt><dd>${esc(v.baixas.map((b) => b.lote).join(', '))}</dd></div>` : ''}
   </dl></div>`;
 }
 

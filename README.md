@@ -1,6 +1,6 @@
 # drágea
 
-Sistema de farmácia com pacientes, medicamentos e vendas. Node, Express e MongoDB.
+Sistema de farmácia com pacientes, medicamentos, vendas e estoque com validade. Node, Express e MongoDB.
 
 ## Rodar
 
@@ -17,6 +17,14 @@ node server.js
 
 `PORT`, `MONGO_URL` e `MONGO_DB` mudam a porta e o banco.
 
+## Como o estoque funciona
+
+- Cada entrada tem lote, validade e quantidade. O mesmo lote com a mesma validade soma.
+- A venda baixa sozinha do lote que vence primeiro. Lote vencido não é vendido.
+- Editar uma venda acerta só a diferença; excluir devolve as unidades aos lotes.
+- Remédio que nunca recebeu um lote continua sendo vendido sem controle de estoque.
+- O estoque mínimo, no cadastro do medicamento, é opcional e liga o aviso de "acabando".
+
 ## Onde fica cada coisa
 
 - `server.js`: rotas das páginas e dos cadastros
@@ -26,5 +34,7 @@ node server.js
 - `public/js/app.js` e `public/js/form.js`: o sistema e os formulários
 - `public/modelos/dragea.glb`: as peças 3D
 - `public/video/`: o filme, a capa e as legendas
+
+A narração do filme usa a voz sintética `pt_BR-cadu-medium` do Piper, treinada com gravações em português do Brasil de licença CC0.
 
 Para conferir um momento da história parado, abra `/?em=4.1` (de 0 a 9).

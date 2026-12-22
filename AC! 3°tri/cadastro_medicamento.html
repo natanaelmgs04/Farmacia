@@ -21,6 +21,8 @@
         <input id="codigo" name="codigo" type="text" autocomplete="off" required>
         <label for="dosagem">Dosagem</label>
         <input id="dosagem" name="dosagem" type="text" autocomplete="off" placeholder="500 mg, 10 ml" required>
+        <label for="minimo">Avisar quando restarem (opcional)</label>
+        <input id="minimo" name="minimo" type="number" min="0" step="1" inputmode="numeric" placeholder="10 unidades">
         <p class="falha" id="falha" role="alert" hidden></p>
         <button class="botao">Cadastrar medicamento</button>
       </form>

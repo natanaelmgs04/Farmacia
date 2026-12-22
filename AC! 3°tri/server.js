@@ -18,6 +18,7 @@ const dbName = process.env.MONGO_DB || 'farmacia';
 const PACIENTES = 'pacientes';
 const MEDICAMENTOS = 'medicamentos';
 const VENDAS = 'vendas';
+const LOTES = 'lotes';
 
 // Uma conexão só para o servidor inteiro. O driver reconecta sozinho se o banco cair e voltar.
 const client = new MongoClient(url, { serverSelectionTimeoutMS: 3000 });
@@ -41,6 +42,19 @@ function texto(valor, rotulo) {
   return limpo;
 }
 
+function inteiro(valor, minimo, mensagem) {
+  const n = Number(valor);
+  if (String(valor ?? '').trim() === '' || !Number.isSafeInteger(n) || n < minimo) throw new ErroDePedido(mensagem);
+  return n;
+}
+
+function dia(valor, rotulo) {
+  const d = texto(valor, rotulo);
+  const real = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T00:00:00Z`) : null;
+  if (!real || Number.isNaN(real.getTime()) || real.toISOString().slice(0, 10) !== d) throw new ErroDePedido(`Confira ${rotulo}.`);
+  return d;
+}
+
 // Depois de salvar: o formulário comum volta para o sistema; quem chamou por fetch recebe JSON.
 function concluir(req, res, aba, aviso) {
   const destino = `/app?ok=${aviso}#${aba}`;
@@ -54,7 +68,7 @@ const bibliotecas = {
   three: 'three',
   gsap: 'gsap',
   lenis: 'lenis',
-  unbounded: '@fontsource-variable/unbounded',
+  ysabeau: '@fontsource-variable/ysabeau',
   onest: '@fontsource-variable/onest',
 };
 for (const [nome, pacote] of Object.entries(bibliotecas)) {
@@ -68,6 +82,8 @@ app.get('/app', pagina('app.html'));
 app.get('/cadastro/paciente', pagina('cadastro_paciente.html'));
 app.get('/cadastro/medicamento', pagina('cadastro_medicamento.html'));
 app.get('/cadastro/venda', pagina('cadastro_venda.html'));
+app.get('/cadastro/lote', pagina('cadastro_lote.html'));
+app.get('/atualizar/lote', pagina('atualizar_lote.html'));
 app.get('/atualizar/paciente', pagina('atualizar_paciente.html'));
 app.get('/atualizar/medicamento', pagina('atualizar_medicamento.html'));
 app.get('/atualizar/venda', pagina('atualizar_venda.html'));
@@ -113,11 +129,16 @@ app.post('/pacientes/deletar', async (req, res) => {
 });
 
 // Medicamentos - Crud
-const lerMedicamento = (b) => ({
-  nome: texto(b.nome, 'o nome do medicamento'),
-  codigo: texto(b.codigo, 'o código'),
-  dosagem: texto(b.dosagem, 'a dosagem'),
-});
+function lerMedicamento(b) {
+  const m = {
+    nome: texto(b.nome, 'o nome do medicamento'),
+    codigo: texto(b.codigo, 'o código'),
+    dosagem: texto(b.dosagem, 'a dosagem'),
+  };
+  // Estoque mínimo é opcional: em branco, não avisa quando está acabando
+  if (b.minimo !== undefined) m.minimo = b.minimo === '' ? null : inteiro(b.minimo, 0, 'O estoque mínimo precisa ser um número inteiro.');
+  return m;
+}
 
 app.post('/medicamentos', async (req, res) => {
   await colecao(MEDICAMENTOS).insertOne(lerMedicamento(req.body));
@@ -143,15 +164,104 @@ app.post('/medicamentos/atualizar', async (req, res) => {
 });
 
 app.post('/medicamentos/deletar', async (req, res) => {
-  await colecao(MEDICAMENTOS).deleteOne({ _id: idValido(req.body.id) });
+  const id = idValido(req.body.id);
+  await colecao(MEDICAMENTOS).deleteOne({ _id: id });
+  await colecao(LOTES).deleteMany({ medicamentoId: id });
   concluir(req, res, 'medicamentos', 'medicamento-excluido');
 });
 
+// Lotes - estoque com validade
+// O medicamento passa a ter estoque controlado (estoque: true) na primeira entrada.
+const lerLote = (b) => ({
+  lote: texto(b.lote, 'o número do lote').toUpperCase(),
+  validade: dia(b.validade, 'a data de validade'),
+});
+
+app.get('/lotes', async (req, res) => {
+  res.json(await colecao(LOTES).find({}).sort({ validade: 1, _id: 1 }).toArray());
+});
+
+app.get('/lote/:id', buscarUm(LOTES));
+
+// Entrada. Se o mesmo lote já existe com a mesma validade, soma nele.
+app.post('/lotes', async (req, res) => {
+  const { lote, validade } = lerLote(req.body);
+  const quantidade = inteiro(req.body.quantidade, 1, 'A quantidade precisa ser 1 ou mais.');
+  const medicamentoId = idValido(req.body.medicamentoId);
+  const achou = await colecao(MEDICAMENTOS).updateOne({ _id: medicamentoId }, { $set: { estoque: true } });
+  if (!achou.matchedCount) throw new ErroDePedido('Escolha um medicamento cadastrado.');
+  await colecao(LOTES).updateOne({ medicamentoId, lote, validade }, { $inc: { quantidade, entrada: quantidade } }, { upsert: true });
+  concluir(req, res, 'estoque', 'lote-salvo');
+});
+
+// "vista" é a quantidade que a pessoa tinha na tela: se uma venda mexeu no lote nesse meio tempo, a correção não passa por cima.
+async function mudarLote(id, vista, mudanca) {
+  const _id = idValido(id);
+  const r = await colecao(LOTES).updateOne({ _id, quantidade: inteiro(vista, 0, 'Abra o lote de novo e repita.') }, mudanca);
+  if (r.matchedCount) return;
+  if (await colecao(LOTES).findOne({ _id })) throw new ErroDePedido('O estoque deste lote mudou enquanto você editava. Abra de novo para ver a quantidade atual.', 409);
+  throw new ErroDePedido('Esse lote não existe mais.', 404);
+}
+
+app.post('/lotes/atualizar', async (req, res) => {
+  const quantidade = inteiro(req.body.quantidade, 0, 'A quantidade precisa ser um número inteiro.');
+  await mudarLote(req.body.id, req.body.vista, { $set: { ...lerLote(req.body), quantidade } });
+  concluir(req, res, 'estoque', 'lote-atualizado');
+});
+
+app.post('/lotes/descartar', async (req, res) => {
+  const n = inteiro(req.body.vista, 1, 'Este lote já está zerado.');
+  await mudarLote(req.body.id, n, { $set: { quantidade: 0 }, $inc: { descartado: n } });
+  concluir(req, res, 'estoque', 'lote-descartado');
+});
+
+async function devolver(baixas) {
+  for (const b of baixas || []) await colecao(LOTES).updateOne({ _id: b.loteId }, { $inc: { quantidade: b.quantidade } });
+}
+
+// Tira n unidades começando pelo lote que vence primeiro. Lote vencido no dia da venda não entra.
+// Cada baixa só acontece se o lote ainda tem a quantidade, então duas vendas ao mesmo tempo não deixam estoque negativo.
+async function baixar(medicamento, n, data) {
+  if (!medicamento.estoque) return [];
+  const baixas = [];
+  let falta = n;
+  try {
+    while (falta > 0) {
+      const lotes = await colecao(LOTES).find({ medicamentoId: medicamento._id, quantidade: { $gt: 0 }, validade: { $gte: data } }).sort({ validade: 1, _id: 1 }).toArray();
+      const tem = lotes.reduce((s, l) => s + l.quantidade, 0);
+      if (tem < falta) {
+        const total = tem + (n - falta);
+        throw new ErroDePedido(total ? `O estoque de ${medicamento.nome} não alcança: ${total === 1 ? 'resta 1 unidade' : `restam ${total} unidades`} dentro da validade.` : `${medicamento.nome} está sem estoque dentro da validade. Dê entrada em um lote antes de vender.`, 409);
+      }
+      for (const l of lotes) {
+        const q = Math.min(falta, l.quantidade);
+        if (!q) break;
+        const r = await colecao(LOTES).updateOne({ _id: l._id, quantidade: { $gte: q } }, { $inc: { quantidade: -q } });
+        if (!r.modifiedCount) break; // outra venda chegou antes: lê os lotes de novo
+        baixas.push({ loteId: l._id, lote: l.lote, validade: l.validade, quantidade: q });
+        falta -= q;
+      }
+    }
+  } catch (erro) {
+    await devolver(baixas);
+    throw erro;
+  }
+  return baixas;
+}
+
+function juntar(a, b) {
+  const soma = a.map((x) => ({ ...x }));
+  for (const x of b) {
+    const igual = soma.find((y) => y.loteId.equals(x.loteId));
+    if (igual) igual.quantidade += x.quantidade; else soma.push({ ...x });
+  }
+  return soma;
+}
+
 // Vendas - Crud
 async function lerVenda(b) {
-  const data_compra = texto(b.data_compra, 'a data da compra');
-  const quantidade = Number(b.quantidade);
-  if (!Number.isInteger(quantidade) || quantidade < 1) throw new ErroDePedido('A quantidade precisa ser 1 ou mais.');
+  const data_compra = dia(b.data_compra, 'a data da compra');
+  const quantidade = inteiro(b.quantidade, 1, 'A quantidade precisa ser 1 ou mais.');
   const [paciente, medicamento] = await Promise.all([
     colecao(PACIENTES).findOne({ _id: idValido(b.pacienteId) }),
     colecao(MEDICAMENTOS).findOne({ _id: idValido(b.medicamentoId) }),
@@ -162,7 +272,14 @@ async function lerVenda(b) {
 }
 
 app.post('/vendas', async (req, res) => {
-  await colecao(VENDAS).insertOne(await lerVenda(req.body));
+  const venda = await lerVenda(req.body);
+  venda.baixas = await baixar(venda.medicamento, venda.quantidade, venda.data_compra);
+  try {
+    await colecao(VENDAS).insertOne(venda);
+  } catch (erro) {
+    await devolver(venda.baixas);
+    throw erro;
+  }
   concluir(req, res, 'vendas', 'venda-salva');
 });
 
@@ -173,12 +290,47 @@ app.get('/vendas', async (req, res) => {
 app.get('/venda/:id', buscarUm(VENDAS));
 
 app.post('/vendas/atualizar', async (req, res) => {
-  await atualizar(VENDAS, req.body.id, await lerVenda(req.body));
+  const _id = idValido(req.body.id);
+  const [antes, venda] = await Promise.all([colecao(VENDAS).findOne({ _id }), lerVenda(req.body)]);
+  if (!antes) throw new ErroDePedido('Esse registro não existe mais.', 404);
+  const jaBaixado = antes.baixas || [];
+  let novas = []; // o que sai agora
+  let voltam = []; // o que volta para a prateleira
+  if (!antes.medicamento?._id?.equals(venda.medicamento._id)) {
+    novas = await baixar(venda.medicamento, venda.quantidade, venda.data_compra);
+    voltam = jaBaixado;
+    venda.baixas = novas;
+  } else if (!jaBaixado.length) {
+    venda.baixas = []; // venda de antes do estoque: continua sem mexer nele
+  } else if (venda.quantidade >= antes.quantidade) {
+    if (venda.quantidade > antes.quantidade) novas = await baixar(venda.medicamento, venda.quantidade - antes.quantidade, venda.data_compra);
+    venda.baixas = juntar(jaBaixado, novas);
+  } else { // vendeu menos: devolve primeiro o que vence por último
+    let sobra = antes.quantidade - venda.quantidade;
+    venda.baixas = jaBaixado.map((b) => ({ ...b }));
+    for (const b of [...venda.baixas].reverse()) {
+      const q = Math.min(sobra, b.quantidade);
+      if (q) voltam.push({ ...b, quantidade: q });
+      b.quantidade -= q;
+      sobra -= q;
+    }
+    venda.baixas = venda.baixas.filter((b) => b.quantidade > 0);
+  }
+  try {
+    // só grava se ninguém alterou a mesma venda nesse intervalo
+    const r = await colecao(VENDAS).updateOne({ _id, quantidade: antes.quantidade, 'medicamento._id': antes.medicamento?._id }, { $set: venda });
+    if (!r.matchedCount) throw new ErroDePedido('Esta venda mudou enquanto você editava. Abra de novo.', 409);
+  } catch (erro) {
+    await devolver(novas);
+    throw erro;
+  }
+  await devolver(voltam);
   concluir(req, res, 'vendas', 'venda-atualizada');
 });
 
 app.post('/vendas/deletar', async (req, res) => {
-  await colecao(VENDAS).deleteOne({ _id: idValido(req.body.id) });
+  const venda = await colecao(VENDAS).findOneAndDelete({ _id: idValido(req.body.id) });
+  await devolver(venda?.baixas);
   concluir(req, res, 'vendas', 'venda-excluida');
 });
 

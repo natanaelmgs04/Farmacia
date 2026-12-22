@@ -1,103 +1,112 @@
-/* drágea — a marca. As cores saem da caixa de remédio brasileira:
-   rosa da drágea, tarja vermelha, amarelo do genérico, azul da bula, vinho da tinta. */
-@font-face { font-family: "Unbounded"; src: url("/vendor/unbounded/files/unbounded-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20C0; }
-@font-face { font-family: "Unbounded"; src: url("/vendor/unbounded/files/unbounded-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+/* drágea — a marca. Porcelana de botica, bordô e tinta escura.
+   Uma cor só (bordô) para o que pede ação; o resto é claro, escuro e espaço. */
+@font-face { font-family: "Ysabeau"; src: url("/vendor/ysabeau/files/ysabeau-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: "Ysabeau"; src: url("/vendor/ysabeau/files/ysabeau-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
 @font-face { font-family: "Onest"; src: url("/vendor/onest/files/onest-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20C0; }
 @font-face { font-family: "Onest"; src: url("/vendor/onest/files/onest-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
 
 :root {
-  --rosa: #FF9EC2;
-  --rosa-claro: #FFD3E3;
-  --tarja: #D9123A;
-  --tarja-escura: #B30C2D;
-  --amarelo: #FFD43A;
-  --azul: #1F3FD6;
-  --vinho: #4A0D2B;
-  --vinho-fundo: #2A0719;
+  --porcelana: #ECE9E8;
+  --porcelana-2: #D9D2D1;
   --branco: #FFFFFF;
+  --bordo: #6B1230;
+  --bordo-escuro: #4F0C23;
+  --noite: #1C0C12;
+  --ambar: #8F5608;
 
-  --titulo: "Unbounded", "Arial Black", sans-serif;
+  --titulo: "Ysabeau", "Optima", "Gill Sans", sans-serif;
   --corpo: "Onest", system-ui, sans-serif;
 
   /* papéis: mudam no tema escuro */
-  --fundo: #FFF4F8;
+  --fundo: #F7F6F5;
   --papel: #FFFFFF;
-  --tinta: var(--vinho);
-  --tinta-2: #7D4660;
-  --linha: #F3CFDD;
-  --acao: var(--tarja);
+  --tinta: #26151B;
+  --tinta-2: #6C5B61;
+  --linha: #DDD7D6;
+  --acao: var(--bordo);
+  --acao-sobre: var(--bordo-escuro);
   --acao-texto: #FFFFFF;
-  --foco: var(--azul);
-  --erro: #B30C2D;
+  --realce: var(--bordo);
+  --foco: #26151B;
+  --erro: #9A1B2F;
+  --aviso: var(--ambar);
   color-scheme: light;
 }
 :root[data-tema="escuro"] {
-  --fundo: var(--vinho-fundo);
-  --papel: #3B0E26;
-  --tinta: #FFE6EF;
-  --tinta-2: #E2A6BF;
-  --linha: #5E2240;
-  --foco: var(--amarelo);
-  --erro: #FF9CB0;
+  --fundo: var(--noite);
+  --papel: #29141C;
+  --tinta: #EFE9E8;
+  --tinta-2: #B5A3A8;
+  --linha: #44303A;
+  --acao: #EFE9E8;
+  --acao-sobre: #FFFFFF;
+  --acao-texto: #26151B;
+  --realce: #D98AA1;
+  --foco: #EFE9E8;
+  --erro: #F0929F;
+  --aviso: #DDAA5C;
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--fundo); color: var(--tinta); font-family: var(--corpo); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--titulo); line-height: 1.08; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font-family: var(--corpo); font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 500; line-height: 1.1; letter-spacing: -.012em; margin: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
 [hidden] { display: none !important; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* O nome: o acento do á é uma cápsula inclinada */
-.logo { font-family: var(--titulo); font-weight: 800; font-size: 1.5rem; letter-spacing: -.045em; line-height: 1; color: inherit; text-decoration: none; display: inline-block; white-space: nowrap; }
+/* O nome: o acento do á é uma cápsula fina */
+.logo { font-family: var(--titulo); font-weight: 600; font-size: 1.75rem; letter-spacing: -.01em; line-height: 1; color: inherit; text-decoration: none; display: inline-block; white-space: nowrap; }
 .a-agudo { position: relative; display: inline-block; }
-.a-agudo::after {
-  content: ""; position: absolute; left: 50%; top: -.02em; width: .46em; height: .19em; margin-left: -.17em;
-  border-radius: 1em; transform: rotate(-38deg);
-  background: linear-gradient(90deg, var(--capsula-1, #fff) 50%, var(--capsula-2, var(--tarja)) 50%);
-}
+.a-agudo::after { content: ""; position: absolute; left: 50%; top: .02em; width: .27em; height: .085em; margin-left: -.08em; border-radius: 1em; transform: rotate(-50deg); background: var(--acento, var(--realce)); }
 
 .botao {
-  display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 48px; padding: .7em 1.5em;
-  border: 0; border-radius: 999px; background: var(--acao); color: var(--acao-texto);
-  font-weight: 650; text-decoration: none; white-space: nowrap; transition: background .18s, transform .18s;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .7em 1.6em;
+  border: 0; border-radius: 6px; background: var(--acao); color: var(--acao-texto);
+  font-weight: 550; text-decoration: none; white-space: nowrap; transition: background .2s;
 }
-.botao:hover { background: var(--tarja-escura); }
-.botao:active { transform: scale(.97); }
+.botao:hover { background: var(--acao-sobre); }
 .botao[disabled] { opacity: .55; cursor: default; }
-.botao-2 { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
-.botao-2:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.botao-2 { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.botao-2:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
 
 /* ---------- caixinha de remédio ---------- */
-.caixinha { --p: 34px; --cor: var(--tarja); --sobre: #fff; position: relative; width: 100%; aspect-ratio: 1.62; perspective: 900px; }
-.caixinha .corpo { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-14deg) rotateY(-24deg); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-.caixinha .face { position: absolute; background: #fff; color: var(--vinho); overflow: hidden; }
-.caixinha .frente { inset: 0; transform: translateZ(calc(var(--p) / 2)); border-radius: 3px; display: flex; flex-direction: column; }
-.caixinha .lado { top: 0; bottom: 0; right: 0; width: var(--p); transform: translateX(50%) rotateY(90deg); background: linear-gradient(to bottom, #EBD3DD 0 58%, color-mix(in srgb, var(--cor) 78%, #2A0719) 58% 80%, #EBD3DD 80%); }
+.caixinha { --p: 30px; --cor: var(--bordo); --sobre: #fff; position: relative; width: 100%; aspect-ratio: 1.62; perspective: 1500px; }
+.caixinha .corpo { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-10deg) rotateY(-22deg); transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.caixinha .face { position: absolute; background: #fff; color: #26151B; overflow: hidden; }
+.caixinha .frente { inset: 0; transform: translateZ(calc(var(--p) / 2)); border-radius: 2px; display: flex; flex-direction: column; }
+.caixinha .lado { top: 0; bottom: 0; right: 0; width: var(--p); transform: translateX(50%) rotateY(90deg); background: linear-gradient(to bottom, #D9D2D1 0 62%, color-mix(in srgb, var(--cor) 80%, #1C0C12) 62% 80%, #D9D2D1 80%); }
 .caixinha .lado.esq { right: auto; left: 0; transform: translateX(-50%) rotateY(-90deg); }
-.caixinha .topo { left: 0; right: 0; top: 0; height: var(--p); transform: translateY(-50%) rotateX(90deg); background: #FBE9F0; }
-.caixinha .topo::after { content: ""; position: absolute; inset: 0 42% 0 42%; background: rgba(74, 13, 43, .07); }
-.caixinha .rotulo { flex: 0 0 58%; padding: 7% 8% 0; display: flex; flex-direction: column; gap: .15em; min-width: 0; }
-.caixinha .nome { font-family: var(--titulo); font-weight: 750; font-size: clamp(.9rem, 8.4cqw, 1.5rem); letter-spacing: -.035em; line-height: 1.08; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.caixinha .tarja { flex: 0 0 22%; background: var(--cor); color: var(--sobre); display: flex; align-items: center; padding: 0 8%; font-weight: 700; font-size: clamp(.85rem, 6.4cqw, 1.15rem); white-space: nowrap; overflow: hidden; }
+.caixinha .topo { left: 0; right: 0; top: 0; height: var(--p); transform: translateY(-50%) rotateX(90deg); background: #F1EEED; }
+.caixinha .topo::after { content: ""; position: absolute; inset: 0 42% 0 42%; background: rgba(38, 21, 27, .05); }
+.caixinha .rotulo { flex: 0 0 62%; padding: 7% 8% 0; display: flex; flex-direction: column; gap: .15em; min-width: 0; }
+.caixinha .nome { font-family: var(--titulo); font-weight: 600; font-size: clamp(1rem, 9.6cqw, 1.7rem); letter-spacing: -.01em; line-height: 1.06; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.caixinha .tarja { flex: 0 0 18%; background: var(--cor); color: var(--sobre); display: flex; align-items: center; padding: 0 8%; font-weight: 550; font-size: clamp(.82rem, 5.6cqw, 1.05rem); white-space: nowrap; overflow: hidden; }
 .caixinha .tarja span { overflow: hidden; text-overflow: ellipsis; }
 .caixinha .codigo { flex: 1; display: flex; align-items: center; gap: .6em; padding: 0 8%; font-size: clamp(.72rem, 4.4cqw, .85rem); font-variant-numeric: tabular-nums; min-width: 0; }
 .caixinha .codigo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .caixinha .codigo svg { height: 52%; width: 36%; flex: none; }
 .caixa-moldura { container-type: inline-size; }
 
+/* ---------- cartela de um lote ---------- */
+.cartela { --prata: #DEDBDC; background: linear-gradient(115deg, #F1F0F1, var(--prata) 45%, #FAFAFA 60%, #C9C6C8); color: #26151B; border-radius: 10px; padding: 1.5rem 1.5rem 1rem; }
+.cartela .bolhas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+.cartela .bolhas i { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff 0 9%, transparent 24%), radial-gradient(circle, var(--pilula, var(--bordo)) 0 56%, rgba(38,21,27,.13) 58% 70%, transparent 71%); }
+.cartela .bolhas i.vazia { background: radial-gradient(circle, #B4AFB1 0 56%, rgba(38,21,27,.13) 58% 70%, transparent 71%); }
+.cartela p { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; font-variant-numeric: tabular-nums; min-height: 1.5em; }
+.cartela b { font-weight: 700; overflow-wrap: anywhere; }
+
 /* ---------- cupom ---------- */
-.cupom { background: var(--papel); color: var(--tinta); padding: 1.6rem 1.5rem 2rem;
-  --z: 9px; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) 100% repeat-x; }
-.cupom dl { margin: 0; display: grid; gap: .8rem; }
-.cupom dl > div { display: flex; justify-content: space-between; gap: 1.2rem; align-items: baseline; }
+.cupom { background: var(--papel); color: var(--tinta); padding: 1.6rem 1.6rem 1.7rem; border-radius: 4px; }
+.cupom dl { margin: 0; display: grid; }
+.cupom dl > div { display: flex; justify-content: space-between; gap: 1.2rem; align-items: baseline; padding: .8em 0; border-bottom: 1px solid var(--linha); }
+.cupom dl > div:last-child { border: 0; }
 .cupom dt { color: var(--tinta-2); flex: none; }
-.cupom dd { margin: 0; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+.cupom dd { margin: 0; font-weight: 550; text-align: right; overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }

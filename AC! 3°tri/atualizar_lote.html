@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corrigir lote · drágea</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/marca.css">
+  <link rel="stylesheet" href="/css/form.css">
+</head>
+<body data-tipo="lote" data-modo="atualizar">
+  <main>
+    <section class="lado-form">
+      <a class="voltar" href="/app#estoque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Voltar para o estoque</a>
+      <h1>Corrigir lote</h1>
+      <form id="form" action="/lotes/atualizar" method="post">
+        <input type="hidden" id="id" name="id">
+        <input type="hidden" id="vista" name="vista">
+        <label for="lote">Número do lote</label>
+        <input id="lote" name="lote" type="text" autocomplete="off" autocapitalize="characters" required>
+        <label for="validade">Validade</label>
+        <input id="validade" name="validade" type="date" required>
+        <label for="quantidade">Quantidade na prateleira</label>
+        <input id="quantidade" name="quantidade" type="number" min="0" step="1" inputmode="numeric" required>
+        <p class="dica" id="dica" hidden></p>
+        <p class="falha" id="falha" role="alert" hidden></p>
+        <button class="botao">Salvar alterações</button>
+      </form>
+    </section>
+    <aside class="lado-previa" aria-hidden="true">
+      <span class="logo">dr<span class="a-agudo">a</span>gea</span>
+      <div id="previa"></div>
+    </aside>
+  </main>
+  <script type="module" src="/js/form.js"></script>
+</body>
+</html>
