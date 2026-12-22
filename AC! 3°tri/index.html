@@ -27,6 +27,7 @@
     <nav aria-label="Principal">
       <a href="#historia" data-parada="1">Como funciona</a>
       <a href="#filme">O filme</a>
+      <a href="#montagem">A montagem</a>
       <a class="abrir" href="/app">Abrir o sistema</a>
     </nav>
   </header>
@@ -103,6 +104,24 @@
           <p>Cada lote entra com validade e quantidade. A venda baixa sozinha do lote certo, e o sistema avisa o que está acabando ou perto de vencer.</p>
         </div>
         <ol class="lotes-vitrine" id="lotes-vitrine" aria-hidden="true"></ol>
+      </div>
+    </section>
+
+    <section class="montagem" id="montagem">
+      <div class="montagem-palco">
+        <canvas id="montagem3d" aria-hidden="true"></canvas>
+        <img class="montagem-parada" src="/img/montagem.webp" width="980" height="750" loading="lazy" alt="Frasco com rótulo da drágea, cápsula fechada e cartela com dez comprimidos.">
+        <div class="montagem-texto">
+          <h2>Peça por peça.</h2>
+          <p>Role para montar. São as mesmas peças da abertura, desenhadas em milímetros.</p>
+          <ol id="etapas">
+            <li data-n="1"><b>O corpo</b><span>Metade transparente, com 20&nbsp;mm.</span></li>
+            <li data-n="2"><b>Os grânulos</b><span>Entram pela boca e enchem do fundo para cima.</span></li>
+            <li data-n="3"><b>A tampa</b><span>Desce, gira e trava. Fechada, a cápsula mede 25&nbsp;mm.</span></li>
+            <li data-n="4"><b>A cartela</b><span>Dez comprimidos, cada um no seu lugar.</span></li>
+            <li data-n="5"><b>O frasco</b><span>Recebe o rótulo e fecha com a tampa de rosca.</span></li>
+          </ol>
+        </div>
       </div>
     </section>
 

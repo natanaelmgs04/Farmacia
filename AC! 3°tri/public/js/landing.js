@@ -51,6 +51,28 @@ function semAnimacao() {
   ajustarPalavras();
 }
 
+// ---------- a montagem: só carrega quando a pessoa chega perto ----------
+async function montar(alvo) {
+  const secao = $('#montagem'), palco = $('.montagem-palco'), etapas = $$('#etapas li');
+  await new Promise((ok) => new IntersectionObserver(([x], o) => { if (x.isIntersecting) { o.disconnect(); ok(); } }, { rootMargin: '120% 0px' }).observe(secao));
+  const { criarMontagem, FIM, INICIOS } = await import('./montagem.js');
+  const m = await criarMontagem($('#montagem3d'), { celular: innerWidth < 760 });
+  const medir = () => m.tamanho(palco.clientWidth, palco.clientHeight);
+  medir(); addEventListener('resize', medir);
+  let passo = 0, mx = 0, my = 0, visivel = false;
+  new IntersectionObserver(([x]) => { visivel = x.isIntersecting; }).observe(palco);
+  gsap.ticker.add((t) => {
+    if (!visivel || document.hidden) return;
+    const c = secao.getBoundingClientRect(), curso = c.height - innerHeight;
+    // o corpo da cápsula já chega enquanto a seção sobe; o conjunto pronto fica um pouco na tela
+    const quer = Math.min(FIM, Math.max(0, (innerHeight * 0.35 - c.top) / (curso * 0.94 + innerHeight * 0.35)) * FIM);
+    passo += (quer - passo) * 0.12; mx += (alvo.x - mx) * 0.06; my += (alvo.y - my) * 0.06;
+    m.desenhar(passo, t, mx, my);
+    const agora = INICIOS.findLastIndex((i) => passo >= i);
+    etapas.forEach((li, i) => { li.classList.toggle('feita', i < agora); li.classList.toggle('agora', i === agora); });
+  });
+}
+
 async function comecar() {
   await Promise.race([Promise.all([document.fonts.load('900 100px "Unbounded"', 'drágea'), document.fonts.load('600 50px "Onest"')]), new Promise((ok) => setTimeout(ok, 2500))]);
   ajustarPalavras();
@@ -190,6 +212,8 @@ async function comecar() {
   ScrollTrigger.create({ trigger: '#validade', start: 'top top', end: '+=140%', pin: '.validade-palco', scrub: true, onUpdate: (s) => esvaziar(Math.round(s.progress * 1.08 * 16)) });
   ScrollTrigger.refresh();
   gsap.fromTo('#tela', { rotateY: -26, xPercent: 12 }, { rotateY: 0, xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.tela', start: 'top 90%', end: 'top 15%', scrub: 0.5 } });
+
+  montar(alvo).catch((e) => { console.error(e); $('#montagem').classList.add('quieta'); ScrollTrigger.refresh(); });
 
   let largura = innerWidth;
   addEventListener('resize', () => {

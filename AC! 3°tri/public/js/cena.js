@@ -3,17 +3,17 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const ROSE = 0xe3b3be, CEREJA = 0xa30f36, VINHO = 0x3d0a1f, BRANCO = 0xffffff;
+export const ROSE = 0xe3b3be, CEREJA = 0xa30f36, VINHO = 0x3d0a1f, BRANCO = 0xffffff;
 const mistura = THREE.MathUtils.lerp;
 const limite = THREE.MathUtils.clamp;
-const macio = (x) => { const t = limite(x, 0, 1); return t * t * (3 - 2 * t); };
+export const macio = (x) => { const t = limite(x, 0, 1); return t * t * (3 - 2 * t); };
 
-function sorteio(s) { // números sempre iguais: a cena é a mesma em toda visita e em todo quadro do filme
+export function sorteio(s) { // números sempre iguais: a cena é a mesma em toda visita e em todo quadro do filme
   return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
 // Estúdio de luz para os reflexos: caixas claras num quarto rosé
-function estudio(renderer) {
+export function estudio(renderer) {
   const s = new THREE.Scene();
   s.background = new THREE.Color(0xd2c5c8);
   const luz = (w, h, x, y, z, i) => {
@@ -29,7 +29,7 @@ function estudio(renderer) {
   return t;
 }
 
-function rotuloDoFrasco() {
+export function rotuloDoFrasco() {
   const c = document.createElement('canvas');
   c.width = 2048; c.height = 560;
   const g = c.getContext('2d');
