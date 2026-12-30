@@ -1,9 +1,9 @@
 /* Cadastro e edição: o formulário de um lado, a peça se montando do outro. */
-body { --cor-previa: var(--rosa); --cor-tinta: var(--vinho); }
+body { --cor-previa: var(--rosa); --cor-tinta: var(--vinho); min-height: 100dvh; display: flex; flex-direction: column; }
 body[data-tipo="paciente"] { --cor-previa: #EFE3E4; }
 body[data-tipo="lote"] { --cor-previa: var(--vinho); --cor-tinta: #F7E9EC; }
 body[data-tipo="venda"] { --cor-previa: var(--tarja); --cor-tinta: #fff; }
-main { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 .lado-form { padding: clamp(1.2rem, 4vw, 3.5rem); display: flex; flex-direction: column; justify-content: center; }
 .lado-form > * { width: 100%; max-width: 28rem; margin-inline: auto; }
 .voltar { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--tinta-2); text-decoration: none; font-weight: 600; margin-left: auto; }
@@ -24,7 +24,7 @@ input::placeholder { color: var(--tinta-2); opacity: .8; }
 .falha a { color: inherit; }
 form .botao { margin-top: 1.8rem; min-height: 56px; }
 
-.lado-previa { position: relative; background: var(--cor-previa); color: var(--cor-tinta); display: grid; place-items: center; padding: 6rem 2rem 4rem; overflow: hidden; border-radius: 48px 0 0 48px; }
+.lado-previa { position: relative; background: var(--cor-previa); color: var(--cor-tinta); display: grid; place-items: center; padding: 6rem 2rem 4rem; overflow: hidden; border-radius: 48px 0 0 0; }
 .lado-previa .logo { position: absolute; top: 2.2rem; right: 2.6rem; }
 body[data-tipo="venda"] .logo { --capsula-2: var(--vinho); }
 #previa { width: min(26rem, 82%); }

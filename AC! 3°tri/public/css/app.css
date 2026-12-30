@@ -1,5 +1,6 @@
 /* O sistema. O cabeçalho muda de tom conforme a aba, sempre no mesmo matiz; a lista fica quieta. */
-body { --topo: var(--rosa); --topo-tinta: var(--vinho); --topo-acao: var(--tarja); min-height: 100vh; }
+body { --topo: var(--rosa); --topo-tinta: var(--vinho); --topo-acao: var(--tarja); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body > main { flex: 1; }
 body[data-aba="pacientes"] { --topo: #EFE3E4; }
 body[data-aba="vendas"] { --topo: var(--tarja); --topo-tinta: #fff; }
 body[data-aba="estoque"] { --topo: var(--vinho); --topo-tinta: #F7E9EC; }

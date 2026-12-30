@@ -112,3 +112,19 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* quem fez: a marca de Natanael Martins nas cores da drágea */
+.autoria { position: relative; background: var(--rosa); color: var(--vinho); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; padding: 1.5rem clamp(1.1rem, 4vw, 3.5rem); --foco: var(--vinho); }
+.autoria p { margin: 0; font-weight: 600; font-size: 1.05rem; }
+.autoria a { display: grid; place-items: center; min-height: 48px; border-radius: 10px; color: inherit; }
+.autoria-marca { padding: 0 .4rem; }
+.autoria-marca svg { display: block; width: 226px; height: auto; fill: currentColor; overflow: visible; }
+.autoria-marca path { transition: translate .3s; }
+.autoria-marca .lamina-2 { fill: var(--tarja); }
+.autoria-marca:hover .lamina-1 { translate: -20px -18px; }
+.autoria-marca:hover .lamina-2 { translate: 20px 18px; }
+.autoria-insta { width: 48px; transition: color .2s; }
+.autoria-insta:hover { color: var(--tarja); }
+.autoria-insta svg { width: 27px; fill: none; stroke: currentColor; stroke-width: 2.1; }
+.autoria-insta .cheio { fill: currentColor; stroke: none; }
+@media (max-width: 760px) { .autoria p { width: 100%; text-align: center; } }
